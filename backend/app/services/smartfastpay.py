@@ -37,7 +37,7 @@ def _get_access_token() -> str:
     ).decode()
 
     response = requests.post(
-        f"{base_url}/v2/oauth/token",
+        f"{base_url}/oauth2/token",
         headers={
             "Authorization": f"Basic {credentials}",
             "Content-Type": "application/x-www-form-urlencoded",
@@ -47,7 +47,9 @@ def _get_access_token() -> str:
     )
 
     response.raise_for_status()
-    data = response.json()
+    body = response.json()
+    # Token is nested under the "data" key: {"requestId": ..., "data": {"access_token": ...}}
+    data = body.get("data", body)
 
     _token_cache["access_token"] = data["access_token"]
     expires_in = data.get("expires_in", 3600)
