@@ -1,0 +1,127 @@
+"""
+Smartfastpay API service.
+
+Handles authentication (OAuth2 client credentials) and all API calls
+to the Smartfastpay sandbox/live endpoints.
+"""
+
+import base64
+import logging
+import requests
+from datetime import datetime, timedelta, timezone
+from flask import current_app
+
+logger = logging.getLogger(__name__)
+
+_token_cache: dict = {"access_token": None, "expires_at": None}
+
+
+def _get_access_token() -> str:
+    """
+    Retrieve a valid OAuth2 access token from Smartfastpay.
+
+    Tokens are cached in memory until 60 seconds before expiry.
+    """
+    now = datetime.now(timezone.utc)
+
+    if _token_cache["access_token"] and _token_cache["expires_at"]:
+        if now < _token_cache["expires_at"] - timedelta(seconds=60):
+            return _token_cache["access_token"]
+
+    client_id = current_app.config["SFP_CLIENT_ID"]
+    client_secret = current_app.config["SFP_CLIENT_SECRET"]
+    base_url = current_app.config["SFP_BASE_URL"]
+
+    credentials = base64.b64encode(
+        f"{client_id}:{client_secret}".encode()
+    ).decode()
+
+    response = requests.post(
+        f"{base_url}/v2/oauth/token",
+        headers={
+            "Authorization": f"Basic {credentials}",
+            "Content-Type": "application/x-www-form-urlencoded",
+        },
+        data={"grant_type": "client_credentials"},
+        timeout=15,
+    )
+
+    response.raise_for_status()
+    data = response.json()
+
+    _token_cache["access_token"] = data["access_token"]
+    expires_in = data.get("expires_in", 3600)
+    _token_cache["expires_at"] = now + timedelta(seconds=expires_in)
+
+    logger.info("Smartfastpay access token refreshed")
+    return _token_cache["access_token"]
+
+
+def _headers() -> dict:
+    """Build the Authorization header with a valid bearer token."""
+    return {
+        "Authorization": f"Bearer {_get_access_token()}",
+        "Content-Type": "application/json",
+    }
+
+
+def create_checkout(
+    *,
+    customer: dict,
+    transaction_id: str,
+    currency: str,
+    amount: float,
+    country: str,
+    notification_url: str,
+    redirect_url: str,
+) -> dict:
+    """
+    Create a pay-in checkout session.
+
+    Returns the Smartfastpay response dict with 'url' and 'transaction_id'.
+    """
+    base_url = current_app.config["SFP_BASE_URL"]
+    branch = current_app.config["SFP_BRANCH"]
+
+    payload = {
+        "customer": customer,
+        "transaction": {
+            "id": transaction_id,
+            "currency": currency,
+            "amount": amount,
+        },
+        "branch": branch,
+        "country": country,
+        "notification_url": notification_url,
+        "redirect_url": redirect_url,
+    }
+
+    response = requests.post(
+        f"{base_url}/v2/transaction/checkout",
+        json=payload,
+        headers=_headers(),
+        timeout=20,
+    )
+
+    response.raise_for_status()
+    return response.json()
+
+
+def create_payout(*, payload: dict) -> dict:
+    """
+    Create a pay-out request.
+
+    The caller is responsible for building the full payload according to the
+    payment method and country.
+    """
+    base_url = current_app.config["SFP_BASE_URL"]
+
+    response = requests.post(
+        f"{base_url}/v2/payout",
+        json=payload,
+        headers=_headers(),
+        timeout=20,
+    )
+
+    response.raise_for_status()
+    return response.json()

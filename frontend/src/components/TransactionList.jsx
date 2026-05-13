@@ -1,0 +1,53 @@
+import { useTranslation } from "react-i18next";
+
+const STATUS_CLASS = {
+  paid: "status-paid",
+  pending: "status-pending",
+  cancelled: "status-cancelled",
+  failed: "status-failed",
+  expired: "status-expired",
+};
+
+export default function TransactionList({ transactions }) {
+  const { t } = useTranslation();
+
+  if (!transactions.length) {
+    return <p className="center muted">—</p>;
+  }
+
+  return (
+    <table className="tx-table">
+      <thead>
+        <tr>
+          <th>{t("date")}</th>
+          <th>{t("direction")}</th>
+          <th>{t("currency")}</th>
+          <th>{t("amount")}</th>
+          <th>{t("payment_method")}</th>
+          <th>{t("status")}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {transactions.map((tx) => (
+          <tr key={tx.id}>
+            <td>{new Date(tx.created_at).toLocaleString()}</td>
+            <td>{t(`direction_${tx.direction}`)}</td>
+            <td>{tx.currency}</td>
+            <td>
+              {Number(tx.amount).toLocaleString(undefined, {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })}
+            </td>
+            <td>{tx.payment_method || "—"}</td>
+            <td>
+              <span className={`status-badge ${STATUS_CLASS[tx.status] || ""}`}>
+                {tx.status}
+              </span>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}

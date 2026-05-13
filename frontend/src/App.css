@@ -1,0 +1,114 @@
+/* ── Reset & base ─────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #f5f7fa;
+  color: #1a1a2e;
+  min-height: 100vh;
+}
+
+a { color: #4361ee; text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ── Navbar ───────────────────────────────────────────────── */
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #1a1a2e;
+  color: #fff;
+  padding: 0.75rem 1.5rem;
+}
+.nav-brand { font-size: 1.2rem; font-weight: 700; color: #fff; }
+.nav-links { display: flex; gap: 1rem; align-items: center; }
+.nav-links a { color: #ccc; }
+.nav-links a:hover { color: #fff; }
+.nav-user { color: #ccc; font-size: 0.9rem; }
+.btn-link { background: none; border: none; color: #ccc; cursor: pointer; font-size: 0.85rem; padding: 0.25rem 0.5rem; border: 1px solid #555; border-radius: 4px; }
+.btn-link:hover { background: #333; color: #fff; }
+
+/* ── Main layout ──────────────────────────────────────────── */
+.main-content { max-width: 960px; margin: 2rem auto; padding: 0 1rem; }
+
+/* ── Auth pages ───────────────────────────────────────────── */
+.auth-container { max-width: 480px; margin: 2rem auto; background: #fff; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,.1); }
+.auth-container h2 { margin-bottom: 1.5rem; }
+.auth-form { display: flex; flex-direction: column; gap: 0.75rem; }
+.auth-form fieldset { border: 1px solid #ddd; border-radius: 6px; padding: 1rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.auth-form legend { font-weight: 600; padding: 0 0.5rem; }
+.auth-form label { font-size: 0.85rem; color: #555; }
+.auth-form input, .auth-form select {
+  width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #ccc; border-radius: 6px; font-size: 0.95rem;
+}
+.auth-form input:focus, .auth-form select:focus { outline: 2px solid #4361ee; border-color: #4361ee; }
+.auth-form button[type="submit"] {
+  margin-top: 1rem; padding: 0.75rem; background: #4361ee; color: #fff; border: none; border-radius: 6px;
+  font-size: 1rem; cursor: pointer;
+}
+.auth-form button[type="submit"]:hover { background: #3451d1; }
+.auth-form button:disabled { opacity: 0.6; cursor: not-allowed; }
+.auth-container > p { margin-top: 1rem; font-size: 0.9rem; }
+
+/* ── Error / status messages ──────────────────────────────── */
+.error-msg { color: #e63946; font-size: 0.85rem; }
+.status-banner {
+  background: #d4edda; color: #155724; padding: 0.75rem 1rem; border-radius: 6px;
+  margin-bottom: 1rem; cursor: pointer;
+}
+
+/* ── Wallet page ──────────────────────────────────────────── */
+.wallet-page h2 { margin-bottom: 1.25rem; }
+.wallet-page h3 { margin: 2rem 0 0.75rem; }
+
+.balance-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+.balance-card {
+  background: #fff; border-radius: 8px; padding: 1.25rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,.08); text-align: center;
+}
+.balance-card h3 { font-size: 0.9rem; color: #888; margin-bottom: 0.25rem; }
+.balance-amount { font-size: 1.8rem; font-weight: 700; margin-bottom: 1rem; }
+.card-actions { display: flex; gap: 0.5rem; justify-content: center; }
+.card-actions button {
+  padding: 0.4rem 0.9rem; border: none; border-radius: 5px; cursor: pointer; font-size: 0.85rem;
+  background: #4361ee; color: #fff;
+}
+.card-actions button:hover { background: #3451d1; }
+.card-actions button:disabled { background: #ccc; cursor: not-allowed; }
+
+/* ── Transaction table ────────────────────────────────────── */
+.tx-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.tx-table th, .tx-table td { padding: 0.6rem 0.75rem; text-align: left; border-bottom: 1px solid #eee; }
+.tx-table th { font-weight: 600; background: #f0f2ff; }
+
+.status-badge { padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; }
+.status-paid { background: #d4edda; color: #155724; }
+.status-pending { background: #fff3cd; color: #856404; }
+.status-cancelled, .status-failed, .status-expired { background: #f8d7da; color: #721c24; }
+
+/* ── Modal ────────────────────────────────────────────────── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.4);
+  display: flex; align-items: center; justify-content: center; z-index: 100;
+}
+.modal {
+  background: #fff; border-radius: 8px; padding: 2rem; width: 100%; max-width: 420px;
+  box-shadow: 0 4px 24px rgba(0,0,0,.2); display: flex; flex-direction: column; gap: 0.75rem;
+}
+.modal h3 { margin-bottom: 0.5rem; }
+.modal label { font-size: 0.85rem; color: #555; display: block; margin-top: 0.5rem; }
+.modal input, .modal select {
+  width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #ccc; border-radius: 6px; font-size: 0.95rem;
+}
+.modal-actions { display: flex; gap: 0.75rem; margin-top: 0.5rem; }
+.modal-actions button {
+  flex: 1; padding: 0.65rem; border: none; border-radius: 6px; cursor: pointer; font-size: 0.95rem;
+}
+.modal-actions button[type="submit"] { background: #4361ee; color: #fff; }
+.modal-actions button[type="submit"]:hover { background: #3451d1; }
+.modal-actions button[type="button"] { background: #eee; color: #333; }
+.modal-actions button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* ── Utilities ────────────────────────────────────────────── */
+.center { text-align: center; }
+.muted { color: #aaa; }
