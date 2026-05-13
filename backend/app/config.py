@@ -25,7 +25,7 @@ class Config:
     SFP_CLIENT_ID = os.getenv("SFP_CLIENT_ID", "")
     SFP_CLIENT_SECRET = os.getenv("SFP_CLIENT_SECRET", "")
     SFP_BASE_URL = os.getenv("SFP_BASE_URL", "https://sandbox.smartfastpay.com")
-    SFP_BRANCH = os.getenv("SFP_BRANCH", "SmartWallet")
+    SFP_BRANCH = os.getenv("SFP_BRANCH", "")
 
     # Public base URL (used for callback/notification URLs)
     PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "http://localhost:5000")

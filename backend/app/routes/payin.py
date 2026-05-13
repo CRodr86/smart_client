@@ -104,8 +104,12 @@ def checkout():
         )
     except Exception as exc:
         db.session.rollback()
-        current_app.logger.error("Smartfastpay checkout error: %s", exc)
-        return jsonify({"error": "Payment provider error", "detail": str(exc)}), 502
+        # Log the full response body when available (HTTPError from requests)
+        detail = str(exc)
+        if hasattr(exc, "response") and exc.response is not None:
+            detail = exc.response.text
+        current_app.logger.error("Smartfastpay checkout error: %s | body: %s", exc, detail)
+        return jsonify({"error": "Payment provider error", "detail": detail}), 502
 
     sfp_data = sfp_response.get("data", {})
     local_tx.external_id = sfp_data.get("transaction_id")
