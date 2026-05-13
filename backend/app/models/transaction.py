@@ -32,7 +32,7 @@ class Transaction(db.Model):
     status = db.Column(db.String(20), nullable=False, default=STATUS_PENDING)
 
     # Checkout URL returned by Smartfastpay (pay-in only)
-    checkout_url = db.Column(db.String(500), nullable=True)
+    checkout_url = db.Column(db.Text, nullable=True)
 
     # Raw payload sent/received (for debugging)
     sfp_response = db.Column(db.JSON, nullable=True)
