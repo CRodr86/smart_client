@@ -2,9 +2,12 @@ import { useState, useEffect, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import { getBalances, getTransactions } from "../services/api";
+import { useAuth } from "../context/AuthContext";
 import DepositModal from "../components/DepositModal";
 import WithdrawModal from "../components/WithdrawModal";
 import TransactionList from "../components/TransactionList";
+
+const COUNTRY_CURRENCY = { BRA: "BRL", ARG: "ARS", COL: "COP" };
 
 const STATUS_MSG_MAP = {
   success: "transaction_paid",
@@ -14,14 +17,18 @@ const STATUS_MSG_MAP = {
 
 export default function WalletPage() {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
+
+  // Derive the user's allowed currency from their registered country
+  const userCurrency = COUNTRY_CURRENCY[user?.country] || "BRL";
 
   const [balances, setBalances] = useState([]);
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [depositOpen, setDepositOpen] = useState(false);
   const [withdrawOpen, setWithdrawOpen] = useState(false);
-  const [selectedCurrency, setSelectedCurrency] = useState("BRL");
+  const [selectedCurrency, setSelectedCurrency] = useState(userCurrency);
   const [statusMsg, setStatusMsg] = useState("");
 
   const load = useCallback(async () => {

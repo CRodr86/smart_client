@@ -41,6 +41,13 @@ def checkout():
     if currency not in ("BRL", "ARS", "COP"):
         return jsonify({"error": "currency must be BRL, ARS or COP"}), 400
 
+    # Users can only operate in the currency of their registered country
+    allowed_currency = COUNTRY_CURRENCY.get(user.country)
+    if currency != allowed_currency:
+        return jsonify({
+            "error": f"Your account is registered in {user.country} and can only operate in {allowed_currency}."
+        }), 403
+
     try:
         amount = float(amount)
         if amount <= 0:
@@ -48,8 +55,8 @@ def checkout():
     except (TypeError, ValueError):
         return jsonify({"error": "amount must be a positive number"}), 400
 
-    # Determine country from currency
-    country = next(k for k, v in COUNTRY_CURRENCY.items() if v == currency)
+    # Determine country from user's registered country
+    country = user.country
 
     # Create local transaction record first
     transaction_id = str(uuid.uuid4())

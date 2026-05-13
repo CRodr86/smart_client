@@ -117,6 +117,13 @@ def request_payout():
     if currency not in CURRENCY_COUNTRY:
         return jsonify({"error": "currency must be BRL, ARS or COP"}), 400
 
+    # Users can only operate in the currency of their registered country
+    allowed_currency = {"BRA": "BRL", "ARG": "ARS", "COL": "COP"}.get(user.country)
+    if currency != allowed_currency:
+        return jsonify({
+            "error": f"Your account is registered in {user.country} and can only operate in {allowed_currency}."
+        }), 403
+
     country = CURRENCY_COUNTRY[currency]
     if payment_method not in VALID_METHODS[country]:
         return jsonify({

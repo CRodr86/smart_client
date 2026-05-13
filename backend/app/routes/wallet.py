@@ -11,12 +11,20 @@ from app.models.transaction import Transaction
 wallet_bp = Blueprint("wallet", __name__, url_prefix="/api/wallet")
 
 
+COUNTRY_CURRENCY = {"BRA": "BRL", "ARG": "ARS", "COL": "COP"}
+
+
 @wallet_bp.get("/balances")
 @jwt_required()
 def get_balances():
-    """Return all wallet balances for the authenticated user."""
+    """Return the wallet balance for the authenticated user's country currency only."""
     user_id = get_jwt_identity()
+    user = User.query.get(user_id)
+    allowed_currency = COUNTRY_CURRENCY.get(user.country) if user else None
     wallets = Wallet.query.filter_by(user_id=user_id).all()
+    # Only expose the wallet matching the user's registered country
+    if allowed_currency:
+        wallets = [w for w in wallets if w.currency == allowed_currency]
     return jsonify({"balances": [w.to_dict() for w in wallets]}), 200
 
 
