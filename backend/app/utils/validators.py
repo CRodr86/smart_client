@@ -8,7 +8,7 @@ import phonenumbers
 # Valid document types per country
 VALID_DOCUMENTS: dict[str, list[dict]] = {
     "BRA": [
-        {"abbreviation": "CPF", "regex": None},
+        {"abbreviation": "CPF", "regex": None},  # checksum validated separately
         {"abbreviation": "Passaporte", "regex": None},
     ],
     "COL": [
@@ -51,6 +51,30 @@ def validate_document(country: str, doc_type: str, doc_number: str) -> str | Non
             f"Document number '{doc_number}' does not match the required format "
             f"for document type '{doc_type}'."
         )
+
+    # CPF checksum validation
+    if doc_type == "CPF":
+        err = _validate_cpf(doc_number)
+        if err:
+            return err
+
+    return None
+
+
+def _validate_cpf(cpf: str) -> str | None:
+    """Return an error string if CPF is invalid, None if valid."""
+    digits = re.sub(r"\D", "", cpf)
+    if len(digits) != 11 or len(set(digits)) == 1:
+        return "CPF must have 11 digits and cannot be all the same digit."
+
+    def _check(d: str, n: int) -> bool:
+        total = sum(int(d[i]) * (n - i) for i in range(n - 1))
+        remainder = (total * 10) % 11
+        expected = 0 if remainder >= 10 else remainder
+        return expected == int(d[n - 1])
+
+    if not _check(digits, 10) or not _check(digits, 11):
+        return "CPF number is invalid (checksum failed)."
 
     return None
 

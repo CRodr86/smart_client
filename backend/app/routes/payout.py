@@ -8,6 +8,7 @@ Supported methods per country:
 """
 
 import uuid
+import re
 from flask import Blueprint, request, jsonify, current_app
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from app.extensions import db
@@ -42,13 +43,15 @@ def _build_payout_payload(
     """
     country = CURRENCY_COUNTRY[currency]
 
+    digits_only = lambda s: re.sub(r"[.\-\s/]", "", s or "")
+
     customer = {
         "id": user.id,
         "name": user.name,
         "email": user.email,
         "document": {
             "type": user.document_type,
-            "number": user.document_number,
+            "number": digits_only(user.document_number),
         },
     }
 

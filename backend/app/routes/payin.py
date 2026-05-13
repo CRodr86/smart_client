@@ -3,6 +3,7 @@ Pay-in routes: create a checkout session via Smartfastpay.
 """
 
 import uuid
+import re
 from flask import Blueprint, request, jsonify, current_app
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from app.extensions import db
@@ -66,13 +67,17 @@ def checkout():
     public_url = current_app.config["PUBLIC_BASE_URL"]
     frontend_url = current_app.config["FRONTEND_URL"]
 
+    # Strip formatting chars (dots, hyphens, spaces) from document and postal code
+    # so the API receives only digits / alphanumeric values.
+    digits_only = lambda s: re.sub(r"[.\-\s/]", "", s or "")
+
     customer_payload = {
         "id": user.id,
         "name": user.name,
         "email": user.email,
         "document": {
             "type": user.document_type,
-            "number": user.document_number,
+            "number": digits_only(user.document_number),
         },
         "phone": user.phone,
         "address": {
@@ -82,7 +87,7 @@ def checkout():
             "neighborhood": user.neighborhood,
             "city": user.city,
             "state": user.state,
-            "postal_code": user.postal_code,
+            "postal_code": digits_only(user.postal_code),
             "country_code": user.country_code,
         },
     }
