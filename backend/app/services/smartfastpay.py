@@ -83,7 +83,7 @@ def create_checkout(
     Returns the Smartfastpay response dict with 'url' and 'transaction_id'.
     """
     base_url = current_app.config["SFP_BASE_URL"]
-    branch = current_app.config["SFP_BRANCH"]
+    branch = current_app.config.get("SFP_BRANCH", "")
 
     payload = {
         "customer": customer,
@@ -92,11 +92,14 @@ def create_checkout(
             "currency": currency,
             "amount": amount,
         },
-        "branch": branch,
         "country": country,
         "notification_url": notification_url,
         "redirect_url": redirect_url,
     }
+
+    # Only include branch when explicitly configured; an unknown branch causes a 400
+    if branch:
+        payload["branch"] = branch
 
     response = requests.post(
         f"{base_url}/v2/transaction/checkout",
