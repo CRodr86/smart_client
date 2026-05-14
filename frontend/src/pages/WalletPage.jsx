@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import { getBalances, getTransactions } from "../services/api";
@@ -26,10 +26,12 @@ export default function WalletPage() {
   const [balances, setBalances] = useState([]);
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [depositOpen, setDepositOpen] = useState(false);
   const [withdrawOpen, setWithdrawOpen] = useState(false);
   const [selectedCurrency, setSelectedCurrency] = useState(userCurrency);
   const [statusMsg, setStatusMsg] = useState("");
+  const pollTimerRef = useRef(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -44,6 +46,33 @@ export default function WalletPage() {
       setLoading(false);
     }
   }, []);
+
+  // Silent reload (no spinner) used by the auto-poll
+  const silentLoad = useCallback(async () => {
+    try {
+      const [balRes, txRes] = await Promise.all([
+        getBalances(),
+        getTransactions(),
+      ]);
+      setBalances(balRes.data.balances);
+      setTransactions(txRes.data.transactions);
+    } catch (_) { /* ignore */ }
+  }, []);
+
+  // Auto-poll every 5 s while there are pending transactions
+  useEffect(() => {
+    const hasPending = transactions.some((t) => t.status === "pending");
+    if (hasPending) {
+      pollTimerRef.current = setInterval(silentLoad, 5000);
+    }
+    return () => clearInterval(pollTimerRef.current);
+  }, [transactions, silentLoad]);
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    await silentLoad();
+    setRefreshing(false);
+  };
 
   useEffect(() => {
     load();
@@ -122,6 +151,13 @@ export default function WalletPage() {
       )}
 
       <h3>{t("transactions")}</h3>
+      <button
+        onClick={handleRefresh}
+        disabled={refreshing}
+        className="btn-refresh"
+      >
+        {refreshing ? t("loading") : "↻ " + t("refresh")}
+      </button>
       <TransactionList transactions={transactions} />
     </div>
   );

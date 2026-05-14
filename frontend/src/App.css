@@ -59,7 +59,15 @@ a:hover { text-decoration: underline; }
 
 /* ── Wallet page ──────────────────────────────────────────── */
 .wallet-page h2 { margin-bottom: 1.25rem; }
-.wallet-page h3 { margin: 2rem 0 0.75rem; }
+.wallet-page h3 { margin: 2rem 0 0.5rem; }
+
+.btn-refresh {
+  padding: 0.3rem 0.8rem; font-size: 0.8rem; border: 1px solid #4361ee;
+  background: transparent; color: #4361ee; border-radius: 5px; cursor: pointer;
+  margin-bottom: 0.75rem;
+}
+.btn-refresh:hover { background: #4361ee; color: #fff; }
+.btn-refresh:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .balance-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
 .balance-card {

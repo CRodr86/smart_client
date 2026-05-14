@@ -43,16 +43,21 @@ def notification():
 
     logger.info("Webhook received: %s", data)
 
-    # Smartfastpay may send the ID under different keys
+    # Smartfastpay wraps the event in data[] array:
+    # { "callback": true, "data": [{ "transaction_id": "...", "status": "paid", ... }] }
+    # It may also send a flat payload with top-level transaction_id/status.
+    inner = data
+    raw_data = data.get("data")
+    if isinstance(raw_data, list) and raw_data:
+        inner = raw_data[0]
+    elif isinstance(raw_data, dict):
+        inner = raw_data
+
     external_id = (
-        data.get("transaction_id")
-        or data.get("id")
-        or data.get("data", {}).get("id")
+        inner.get("transaction_id")
+        or inner.get("id")
     )
-    new_status = (
-        data.get("status")
-        or data.get("data", {}).get("status", "")
-    ).lower()
+    new_status = (inner.get("status") or inner.get("payment_status") or "").lower()
 
     if not external_id or not new_status:
         logger.warning("Webhook: missing transaction_id or status. Payload: %s", data)

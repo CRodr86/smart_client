@@ -130,3 +130,25 @@ def create_payout(*, payload: dict) -> dict:
 
     response.raise_for_status()
     return response.json()
+
+
+def get_transaction_status(external_id: str) -> dict | None:
+    """
+    Query the current status of a transaction from Smartfastpay.
+
+    Returns the response dict, or None if the endpoint returns 404.
+    Raises for other HTTP errors.
+    """
+    base_url = current_app.config["SFP_BASE_URL"]
+
+    response = requests.get(
+        f"{base_url}/v2/transaction/{external_id}",
+        headers=_headers(),
+        timeout=15,
+    )
+
+    if response.status_code == 404:
+        return None
+
+    response.raise_for_status()
+    return response.json()

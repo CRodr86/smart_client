@@ -31,6 +31,7 @@
   "status": "Status",
   "date": "Data",
   "loading": "Carregando...",
+  "refresh": "Atualizar",
   "error_generic": "Ocorreu um erro. Tente novamente.",
   "no_account": "Ainda não tem conta?",
   "has_account": "Já tem conta?",
