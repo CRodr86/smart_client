@@ -59,33 +59,37 @@ export default function WalletPage() {
     } catch (_) { /* ignore */ }
   }, []);
 
-  // Auto-poll every 5 s while there are pending transactions
+  // Sync pending txs with SFP then refresh local data (silent, no spinner)
+  const syncAndLoad = useCallback(async () => {
+    try { await syncPending(); } catch (_) { /* ignore */ }
+    await silentLoad();
+  }, [silentLoad]);
+
+  // Auto-poll every 5 s BUT ONLY while there are pending transactions
   useEffect(() => {
     const hasPending = transactions.some((t) => t.status === "pending");
-    if (hasPending) {
-      pollTimerRef.current = setInterval(silentLoad, 5000);
-    }
+    if (!hasPending) return;                        // stop polling when no pending
+    pollTimerRef.current = setInterval(syncAndLoad, 5000);
     return () => clearInterval(pollTimerRef.current);
-  }, [transactions, silentLoad]);
+  }, [transactions, syncAndLoad]);
 
   const handleRefresh = async () => {
     setRefreshing(true);
-    try {
-      await syncPending();   // pull fresh status from SFP for all pending txs
-    } catch (_) { /* ignore errors – still reload local data */ }
-    await silentLoad();
+    await syncAndLoad();
     setRefreshing(false);
   };
 
   useEffect(() => {
-    load();
+    // Initial load: fetch data, then sync pending txs with SFP in the background
+    load().then(() => syncAndLoad());
     // Show redirect status feedback from checkout
     const status = searchParams.get("status");
     if (status && STATUS_MSG_MAP[status]) {
       setStatusMsg(t(STATUS_MSG_MAP[status]));
       setSearchParams({}, { replace: true });
     }
-  }, [load, searchParams, setSearchParams, t]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // run once on mount
 
   const openDeposit = (currency) => {
     setSelectedCurrency(currency);
