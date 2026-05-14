@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
-import { getBalances, getTransactions } from "../services/api";
+import { getBalances, getTransactions, syncPending } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import DepositModal from "../components/DepositModal";
 import WithdrawModal from "../components/WithdrawModal";
@@ -70,6 +70,9 @@ export default function WalletPage() {
 
   const handleRefresh = async () => {
     setRefreshing(true);
+    try {
+      await syncPending();   // pull fresh status from SFP for all pending txs
+    } catch (_) { /* ignore errors – still reload local data */ }
     await silentLoad();
     setRefreshing(false);
   };

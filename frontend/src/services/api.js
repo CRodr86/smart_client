@@ -37,6 +37,7 @@ export const loginUser = (data) => api.post("/api/auth/login", data);
 export const getBalances = () => api.get("/api/wallet/balances");
 export const getTransactions = () => api.get("/api/wallet/transactions");
 export const getProfile = () => api.get("/api/wallet/me");
+export const syncPending = () => api.post("/api/wallet/sync-pending");
 export const syncTransaction = (id) =>
   api.post(`/api/wallet/transactions/${id}/sync`);
 
