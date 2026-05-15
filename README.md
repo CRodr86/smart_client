@@ -12,7 +12,7 @@ Supports Pay-in (checkout) and Pay-out for Argentina, Brazil and Colombia.
 | Database  | PostgreSQL                 |
 | Container | Docker + docker-compose    |
 
-## Project structure
+## Project Structure
 
 ```
 smart_client/
@@ -34,24 +34,155 @@ smart_client/
 │   └── Dockerfile
 ├── docker-compose.yml
 ├── .env.example
+├── start.sh               # One-command startup script
 └── instructions.MD
 ```
 
-## Quick start (Docker)
+---
+
+## Running the Project Locally
+
+### Prerequisites
+
+Make sure the following tools are installed before you begin:
+
+| Tool   | Purpose                        | Install                                        |
+|--------|--------------------------------|------------------------------------------------|
+| Docker | Runs all services              | https://docs.docker.com/get-docker/            |
+| ngrok  | Exposes backend for webhooks   | https://ngrok.com/download                     |
+| jq     | Parses ngrok JSON in script    | `sudo apt install jq` / `brew install jq`      |
+
+You also need a **free ngrok account** to get an authtoken:
+https://dashboard.ngrok.com/get-started/your-authtoken
+
+---
+
+### Step 1 — Clone the repository
 
 ```bash
-# 1. Copy and configure environment variables
-cp .env.example .env
-# Edit .env and fill in SFP_CLIENT_ID, SFP_CLIENT_SECRET, PUBLIC_BASE_URL, etc.
-
-# 2. Build and start all services
-docker compose up --build
-
-# Frontend → http://localhost
-# Backend  → http://localhost:5000
+git clone git@github.com:CRodr86/smart_client.git
+cd smart_client
 ```
 
-## Local development (without Docker)
+---
+
+### Step 2 — Configure environment variables
+
+```bash
+cp .env.example .env
+```
+
+Open `.env` and fill in the required values:
+
+```dotenv
+# Smartfastpay sandbox credentials (required)
+SFP_CLIENT_ID=your_client_id_here
+SFP_CLIENT_SECRET=your_client_secret_here
+
+# Leave these as-is for local Docker setup
+FRONTEND_URL=http://localhost
+VITE_API_URL=http://localhost:5000
+
+# PUBLIC_BASE_URL is set automatically by start.sh — no need to edit manually
+PUBLIC_BASE_URL=http://localhost:5000
+```
+
+> `PUBLIC_BASE_URL` is updated automatically every time you run `start.sh`.
+
+---
+
+### Step 3 — Authenticate ngrok
+
+Run this once per machine (your token is saved permanently):
+
+```bash
+ngrok config add-authtoken <your-token>
+```
+
+---
+
+### Step 4 — Start everything
+
+```bash
+./start.sh
+```
+
+This single command will:
+
+1. Kill any existing ngrok process
+2. Start a new ngrok tunnel on port 5000
+3. Fetch the public HTTPS URL from ngrok
+4. Update `PUBLIC_BASE_URL` in `.env` automatically
+5. Start all Docker services (database, backend, frontend)
+6. Restart the backend so it uses the new URL
+7. Print all access URLs
+
+**Expected output:**
+
+```
+🚇  Starting ngrok tunnel on port 5000...
+⏳  Waiting for ngrok URL...
+✅  ngrok URL: https://xxxx.ngrok-free.app
+📝  .env updated: PUBLIC_BASE_URL=https://xxxx.ngrok-free.app
+🐳  Starting Docker services...
+🔄  Restarting backend to apply new PUBLIC_BASE_URL...
+
+==================================================
+  Smart Wallet is running!
+==================================================
+  Frontend  →  http://localhost
+  Backend   →  http://localhost:5000
+  ngrok UI  →  http://localhost:4040
+  Webhook   →  https://xxxx.ngrok-free.app/api/webhook/notification
+==================================================
+```
+
+Open **http://localhost** in your browser.
+
+---
+
+### First-time on a new machine (force build)
+
+On a machine that has never run the project, use `--build` to build the Docker images:
+
+```bash
+./start.sh --build
+```
+
+Use `--build` again any time you pull code changes that affect the backend or frontend source.
+
+---
+
+### Stopping
+
+- **Stop ngrok only** → Press `Ctrl+C` in the terminal where `start.sh` is running.  
+  Docker services keep running.
+
+- **Stop all Docker services:**
+  ```bash
+  docker compose down
+  ```
+
+- **Stop and delete database data:**
+  ```bash
+  docker compose down -v
+  ```
+
+---
+
+### Daily Usage
+
+Every day (or whenever ngrok restarts and gives a new URL):
+
+```bash
+./start.sh
+```
+
+The script automatically updates `.env` with the new ngrok URL and restarts the backend.
+
+---
+
+## Local Development (without Docker)
 
 ### Backend
 
@@ -61,14 +192,10 @@ python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
-# Copy root .env or set env vars manually
 export FLASK_APP=run.py
 export FLASK_ENV=development
 
-flask db init
-flask db migrate -m "initial"
 flask db upgrade
-
 python run.py
 ```
 
@@ -80,20 +207,7 @@ npm install
 npm run dev
 ```
 
-## Webhook / Callback
-
-Smartfastpay sends status-change notifications to:
-
-```
-POST /api/webhook/notification
-```
-
-For local testing, expose the backend with **Ngrok**:
-
-```bash
-ngrok http 5000
-# Then set PUBLIC_BASE_URL=https://xxxx.ngrok.io in .env
-```
+---
 
 ## API Endpoints
 
