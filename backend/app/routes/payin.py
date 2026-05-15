@@ -107,7 +107,7 @@ def checkout():
             amount=amount,
             country=country,
             notification_url=f"{public_url}/api/webhook/notification",
-            redirect_url=f"{frontend_url}/wallet?status=success",
+            redirect_url=f"{frontend_url}/wallet?tx={transaction_id}",
         )
     except Exception as exc:
         db.session.rollback()

@@ -10,6 +10,7 @@ from app.models.user import User
 from app.models.wallet import Wallet
 from app.models.transaction import (
     Transaction, DIRECTION_PAYIN, STATUS_PAID, STATUS_PENDING,
+    STATUS_FAILED, STATUS_CANCELLED,
 )
 from app.services.smartfastpay import get_transaction_status
 
@@ -21,6 +22,15 @@ COUNTRY_CURRENCY = {"BRA": "BRL", "ARG": "ARS", "COL": "COP"}
 
 # Statuses that should trigger a wallet credit reversal (for payouts)
 PAYOUT_REVERSAL_STATUSES = {"cancelled", "failed", "expired"}
+
+# Normalise raw SFP status strings to our canonical set
+# Note: 'open' is kept as-is — it means the checkout is awaiting payment
+_SFP_STATUS_NORM = {
+    "success":    STATUS_PAID,
+    "authorized": STATUS_PAID,
+    "denied":     STATUS_FAILED,
+    "canceled":   STATUS_CANCELLED,   # SFP uses both spellings
+}
 
 
 def _apply_sfp_status(tx: Transaction, sfp_data: dict) -> bool:
@@ -36,12 +46,21 @@ def _apply_sfp_status(tx: Transaction, sfp_data: dict) -> bool:
 
     # SFP returns both a top-level 'status' and a 'payment_status' / 'payout_status'.
     # We prefer the more specific sub-status when available.
-    new_status = (
+    raw_status = (
         inner.get("payment_status")
         or inner.get("payout_status")
         or inner.get("status")
         or ""
     ).lower()
+
+    # Normalise SFP-specific labels to our canonical statuses
+    new_status = _SFP_STATUS_NORM.get(raw_status, raw_status)
+
+    # Persist payment_method for pay-ins (not sent at creation time)
+    if not tx.payment_method:
+        pm = inner.get("payment_method")
+        if pm:
+            tx.payment_method = pm.lower()
 
     if not new_status or new_status == tx.status:
         return False

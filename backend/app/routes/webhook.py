@@ -57,7 +57,13 @@ def notification():
         inner.get("transaction_id")
         or inner.get("id")
     )
-    new_status = (inner.get("status") or inner.get("payment_status") or "").lower()
+    raw_status = (inner.get("status") or inner.get("payment_status") or "").lower()
+    _NORM = {
+        "success": "paid", "authorized": "paid",
+        "denied": "failed", "canceled": "cancelled",
+    }
+    new_status = _NORM.get(raw_status, raw_status)
+    payment_method = (inner.get("payment_method") or "").lower() or None
 
     if not external_id or not new_status:
         logger.warning("Webhook: missing transaction_id or status. Payload: %s", data)
@@ -71,6 +77,8 @@ def notification():
 
     old_status = tx.status
     tx.status = new_status
+    if payment_method and not tx.payment_method:
+        tx.payment_method = payment_method
 
     # Credit wallet on successful pay-in
     if tx.direction == DIRECTION_PAYIN and new_status == STATUS_PAID:

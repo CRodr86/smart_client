@@ -67,7 +67,7 @@ def _build_payout_payload(
         "transaction": {
             "id": transaction_id,
             "currency": currency,
-            "amount": amount,
+            "amount": float(amount),
         },
     }
 
@@ -108,10 +108,11 @@ def request_payout():
     method_data = data.get("method_data", {})
 
     try:
-        amount = float(data.get("amount"))
+        from decimal import Decimal, InvalidOperation
+        amount = Decimal(str(data.get("amount")))
         if amount <= 0:
             raise ValueError
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, InvalidOperation):
         return jsonify({"error": "amount must be a positive number"}), 400
 
     if currency not in CURRENCY_COUNTRY:
