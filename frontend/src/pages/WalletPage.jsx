@@ -9,10 +9,13 @@ import TransactionList from "../components/TransactionList";
 
 const COUNTRY_CURRENCY = { BRA: "BRL", ARG: "ARS", COL: "COP" };
 
-const STATUS_MSG_MAP = {
-  success: "transaction_paid",
+// Maps local transaction status → i18n key for the redirect-back banner
+const TX_STATUS_MSG = {
+  pending:   "transaction_submitted",
+  paid:      "transaction_paid",
   cancelled: "transaction_cancelled",
-  failed: "transaction_failed",
+  failed:    "transaction_failed",
+  expired:   "transaction_failed",
 };
 
 export default function WalletPage() {
@@ -67,7 +70,7 @@ export default function WalletPage() {
 
   // Auto-poll every 5 s BUT ONLY while there are pending transactions
   useEffect(() => {
-    const hasPending = transactions.some((t) => t.status === "pending");
+    const hasPending = transactions.some((t) => t.status === "pending" || t.status === "open");
     if (!hasPending) return;                        // stop polling when no pending
     pollTimerRef.current = setInterval(syncAndLoad, 5000);
     return () => clearInterval(pollTimerRef.current);
@@ -80,14 +83,29 @@ export default function WalletPage() {
   };
 
   useEffect(() => {
-    // Initial load: fetch data, then sync pending txs with SFP in the background
-    load().then(() => syncAndLoad());
-    // Show redirect status feedback from checkout
-    const status = searchParams.get("status");
-    if (status && STATUS_MSG_MAP[status]) {
-      setStatusMsg(t(STATUS_MSG_MAP[status]));
-      setSearchParams({}, { replace: true });
-    }
+    // Capture ?tx= param immediately and clean the URL
+    const txId = searchParams.get("tx");
+    setSearchParams({}, { replace: true });
+
+    // Initial load (shows spinner), then sync pending with SFP
+    load().then(async () => {
+      try { await syncPending(); } catch (_) {}
+      // Fetch fresh data after sync to get the real status
+      try {
+        const [balRes, txRes] = await Promise.all([getBalances(), getTransactions()]);
+        setBalances(balRes.data.balances);
+        setTransactions(txRes.data.transactions);
+        // If redirected from checkout, show the real outcome of that transaction
+        if (txId) {
+          const tx = txRes.data.transactions.find((t) => t.id === txId);
+          const msgKey = tx && TX_STATUS_MSG[tx.status];
+          if (msgKey) {
+            setStatusMsg(t(msgKey));
+            setTimeout(() => setStatusMsg(""), 3000);
+          }
+        }
+      } catch (_) {}
+    });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []); // run once on mount
 

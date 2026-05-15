@@ -1,11 +1,12 @@
 import { useTranslation } from "react-i18next";
 
 const STATUS_CLASS = {
-  paid: "status-paid",
-  pending: "status-pending",
+  paid:      "status-paid",
+  pending:   "status-pending",
+  open:      "status-open",
   cancelled: "status-cancelled",
-  failed: "status-failed",
-  expired: "status-expired",
+  failed:    "status-failed",
+  expired:   "status-expired",
 };
 
 export default function TransactionList({ transactions }) {
@@ -14,6 +15,13 @@ export default function TransactionList({ transactions }) {
   if (!transactions.length) {
     return <p className="center muted">—</p>;
   }
+
+  const methodLabel = (method) => {
+    if (!method) return "—";
+    const key = `method_${method}`;
+    const translated = t(key, { defaultValue: "" });
+    return translated || method.replace(/_/g, " ").toUpperCase();
+  };
 
   return (
     <table className="tx-table">
@@ -39,10 +47,10 @@ export default function TransactionList({ transactions }) {
                 maximumFractionDigits: 2,
               })}
             </td>
-            <td>{tx.payment_method || "—"}</td>
+            <td>{methodLabel(tx.payment_method)}</td>
             <td>
-              <span className={`status-badge ${STATUS_CLASS[tx.status] || ""}`}>
-                {tx.status}
+              <span className={`status-badge ${STATUS_CLASS[tx.status] || "status-unknown"}`}>
+                {t(`status_${tx.status}`, { defaultValue: tx.status })}
               </span>
             </td>
           </tr>

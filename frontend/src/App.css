@@ -90,9 +90,11 @@ a:hover { text-decoration: underline; }
 .tx-table th { font-weight: 600; background: #f0f2ff; }
 
 .status-badge { padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; }
-.status-paid { background: #d4edda; color: #155724; }
-.status-pending { background: #fff3cd; color: #856404; }
+.status-paid     { background: #d4edda; color: #155724; }
+.status-pending  { background: #fff3cd; color: #856404; }
+.status-open     { background: #cce5ff; color: #004085; }
 .status-cancelled, .status-failed, .status-expired { background: #f8d7da; color: #721c24; }
+.status-unknown  { background: #e2e3e5; color: #383d41; }
 
 /* ── Modal ────────────────────────────────────────────────── */
 .modal-overlay {
@@ -113,6 +115,18 @@ a:hover { text-decoration: underline; }
   flex: 1; padding: 0.65rem; border: none; border-radius: 6px; cursor: pointer; font-size: 0.95rem;
 }
 .modal-actions button[type="submit"] { background: #4361ee; color: #fff; }
+.modal-success {
+  text-align: center; padding: 2rem 1rem;
+  background: #d4edda; border-radius: 8px;
+  color: #155724;
+}
+.modal-success-icon {
+  font-size: 2.5rem; line-height: 1; margin-bottom: 0.5rem;
+  background: #155724; color: #fff;
+  width: 3rem; height: 3rem; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.modal-success p { margin: 0.75rem 0 0; font-size: 1rem; font-weight: 600; }
 .modal-actions button[type="submit"]:hover { background: #3451d1; }
 .modal-actions button[type="button"] { background: #eee; color: #333; }
 .modal-actions button:disabled { opacity: 0.6; cursor: not-allowed; }

@@ -25,7 +25,7 @@ const METHOD_CONFIG = {
       fields: ["bank_code", "bank_account_number", "bank_account_type"],
     },
   ],
-  COL: [
+  COP: [
     { value: "transfiya", labelKey: "transfiya", fields: ["transfer_value"] },
     { value: "breb", labelKey: "breb", fields: ["transfer_value"] },
     {
@@ -109,6 +109,7 @@ export default function WithdrawModal({ currency, maxAmount, onClose, onSuccess 
       });
       setSuccess(true);
       onSuccess();
+      setTimeout(onClose, 2500);
     } catch (err) {
       setError(err.response?.data?.error || t("error_generic"));
     } finally {
@@ -124,9 +125,9 @@ export default function WithdrawModal({ currency, maxAmount, onClose, onSuccess 
         </h3>
 
         {success ? (
-          <div>
-            <p>{t("transaction_paid")}</p>
-            <button onClick={onClose}>{t("cancel")}</button>
+          <div className="modal-success">
+            <div className="modal-success-icon">✓</div>
+            <p>{t("payout_submitted")}</p>
           </div>
         ) : (
           <form onSubmit={handleSubmit}>
