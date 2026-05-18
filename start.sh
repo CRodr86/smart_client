@@ -76,9 +76,10 @@ else
   docker compose up -d
 fi
 
-# Restart backend so it picks up the new PUBLIC_BASE_URL from .env
-echo "🔄  Restarting backend to apply new PUBLIC_BASE_URL..."
-docker compose restart backend
+# Recreate backend so it picks up the new PUBLIC_BASE_URL from .env
+# NOTE: `docker compose restart` does NOT reload .env — `up -d` is required.
+echo "🔄  Recreating backend to apply new PUBLIC_BASE_URL..."
+docker compose up -d backend
 
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""

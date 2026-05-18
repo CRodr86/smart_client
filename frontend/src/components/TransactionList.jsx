@@ -1,12 +1,20 @@
 import { useTranslation } from "react-i18next";
 
 const STATUS_CLASS = {
-  paid:      "status-paid",
-  pending:   "status-pending",
-  open:      "status-open",
-  cancelled: "status-cancelled",
-  failed:    "status-failed",
-  expired:   "status-expired",
+  paid:        "status-paid",
+  success:     "status-paid",
+  authorized:  "status-paid",
+  pending:     "status-pending",
+  open:        "status-open",
+  cancelled:   "status-cancelled",
+  canceled:    "status-cancelled",
+  failed:      "status-failed",
+  expired:     "status-expired",
+  denied:      "status-denied",
+  chargeback:  "status-chargeback",
+  contracargo: "status-chargeback",  // backward compat for existing DB records
+  refunding:   "status-refunding",
+  refunded:    "status-refunded",
 };
 
 export default function TransactionList({ transactions }) {

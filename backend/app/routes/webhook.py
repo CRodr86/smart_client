@@ -7,25 +7,32 @@ if the new status is 'paid', credit the user's wallet (pay-in).
 For pay-outs that fail, we reverse the balance deduction.
 """
 
+import json
 import logging
 from flask import Blueprint, request, jsonify
 from app.extensions import db
 from app.models.transaction import (
     Transaction,
     DIRECTION_PAYIN,
-    STATUS_PAID,
     STATUS_CANCELLED,
     STATUS_FAILED,
     STATUS_EXPIRED,
+    STATUS_DENIED,
+    STATUS_CHARGEBACK,
+    STATUS_REFUNDED,
 )
 from app.models.wallet import Wallet
+from app.utils.sse import publish as sse_publish
 
 logger = logging.getLogger(__name__)
 
 webhook_bp = Blueprint("webhook", __name__, url_prefix="/api/webhook")
 
+# Statuses SFP sends for a successfully completed pay-in
+PAYIN_CREDIT_STATUSES = {"paid", "success", "authorized"}
+
 # Statuses that indicate the payout money should be returned to the wallet
-PAYOUT_REVERSAL_STATUSES = {STATUS_CANCELLED, STATUS_FAILED, STATUS_EXPIRED}
+PAYOUT_REVERSAL_STATUSES = {STATUS_CANCELLED, "canceled", STATUS_FAILED, STATUS_EXPIRED, STATUS_DENIED, STATUS_CHARGEBACK, STATUS_REFUNDED}
 
 
 @webhook_bp.post("/notification")
@@ -53,17 +60,18 @@ def notification():
     elif isinstance(raw_data, dict):
         inner = raw_data
 
-    external_id = (
-        inner.get("transaction_id")
-        or inner.get("id")
-    )
-    raw_status = (inner.get("status") or inner.get("payment_status") or "").lower()
-    _NORM = {
-        "success": "paid", "authorized": "paid",
-        "denied": "failed", "canceled": "cancelled",
-    }
-    new_status = _NORM.get(raw_status, raw_status)
-    payment_method = (inner.get("payment_method") or "").lower() or None
+    # SFP's `id`  == our external_id (the ID SFP assigned to the transaction).
+    # SFP's `transaction_id` == our local id — do NOT use it for the DB lookup.
+    external_id = inner.get("id") or inner.get("transaction_id")
+    # Prefer the specific outcome field over the generic lifecycle `status`.
+    # For pay-ins SFP sends payment_status; for pay-outs it sends payout_status.
+    raw_status = (
+        inner.get("payment_status")
+        or inner.get("payout_status")
+        or ""
+    ).lower()
+    new_status = raw_status
+    payment_method = (inner.get("payment_method") or inner.get("method") or "").lower() or None
 
     if not external_id or not new_status:
         logger.warning("Webhook: missing transaction_id or status. Payload: %s", data)
@@ -80,8 +88,8 @@ def notification():
     if payment_method and not tx.payment_method:
         tx.payment_method = payment_method
 
-    # Credit wallet on successful pay-in
-    if tx.direction == DIRECTION_PAYIN and new_status == STATUS_PAID:
+    # Credit wallet on first transition to a success status (paid / success / authorized)
+    if tx.direction == DIRECTION_PAYIN and new_status in PAYIN_CREDIT_STATUSES and old_status not in PAYIN_CREDIT_STATUSES:
         wallet = Wallet.query.filter_by(
             user_id=tx.user_id, currency=tx.currency
         ).first()
@@ -92,8 +100,21 @@ def notification():
                 tx.user_id, tx.currency, tx.amount,
             )
 
-    # Reverse payout deduction if the payout failed / was cancelled
-    if tx.direction != DIRECTION_PAYIN and new_status in PAYOUT_REVERSAL_STATUSES:
+    # Chargeback / refund: debit wallet if a previously credited pay-in is reversed.
+    # Chargeback = bank-initiated dispute; refunded = merchant/SFP-initiated refund.
+    if tx.direction == DIRECTION_PAYIN and new_status in {STATUS_CHARGEBACK, STATUS_REFUNDED} and old_status in PAYIN_CREDIT_STATUSES:
+        wallet = Wallet.query.filter_by(
+            user_id=tx.user_id, currency=tx.currency
+        ).first()
+        if wallet:
+            wallet.balance -= tx.amount
+            logger.info(
+                "Chargeback debit: user=%s currency=%s amount=%s",
+                tx.user_id, tx.currency, tx.amount,
+            )
+
+    # Reverse payout only on the first transition TO a reversal status
+    if tx.direction != DIRECTION_PAYIN and new_status in PAYOUT_REVERSAL_STATUSES and old_status not in PAYOUT_REVERSAL_STATUSES:
         wallet = Wallet.query.filter_by(
             user_id=tx.user_id, currency=tx.currency
         ).first()
@@ -105,6 +126,7 @@ def notification():
             )
 
     db.session.commit()
+    sse_publish(str(tx.user_id), json.dumps({"type": "tx_updated", "id": str(tx.id)}))
     logger.info(
         "Transaction %s status updated: %s -> %s",
         tx.id, old_status, new_status,

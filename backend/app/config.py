@@ -8,7 +8,7 @@ load_dotenv()
 class Config:
     """Base configuration."""
 
-    SECRET_KEY = os.getenv("SECRET_KEY", "change-me-in-production")
+    SECRET_KEY = os.getenv("SECRET_KEY", "5cr37-k3y")
 
     # Database
     SQLALCHEMY_DATABASE_URI = os.getenv(
@@ -18,14 +18,13 @@ class Config:
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
     # JWT
-    JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "jwt-change-me")
+    JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "5cr37-jw7")
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=24)
 
     # Smartfastpay
     SFP_CLIENT_ID = os.getenv("SFP_CLIENT_ID", "")
     SFP_CLIENT_SECRET = os.getenv("SFP_CLIENT_SECRET", "")
     SFP_BASE_URL = os.getenv("SFP_BASE_URL", "https://sandbox.smartfastpay.com")
-    SFP_BRANCH = os.getenv("SFP_BRANCH", "")
 
     # Public base URL (used for callback/notification URLs)
     PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "http://localhost:5000")

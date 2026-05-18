@@ -93,8 +93,11 @@ a:hover { text-decoration: underline; }
 .status-paid     { background: #d4edda; color: #155724; }
 .status-pending  { background: #fff3cd; color: #856404; }
 .status-open     { background: #cce5ff; color: #004085; }
-.status-cancelled, .status-failed, .status-expired { background: #f8d7da; color: #721c24; }
-.status-unknown  { background: #e2e3e5; color: #383d41; }
+.status-cancelled, .status-failed, .status-expired, .status-denied { background: #f8d7da; color: #721c24; }
+.status-chargeback  { background: #842029; color: #fff; }          /* chargeback — bank forced reversal */
+.status-refunding   { background: #cce5ff; color: #004085; }       /* refund in progress (transitional) */
+.status-refunded    { background: #fed7aa; color: #7c2d12; }       /* refund completed — money returned */
+.status-unknown     { background: #e2e3e5; color: #383d41; }
 
 /* ── Modal ────────────────────────────────────────────────── */
 .modal-overlay {

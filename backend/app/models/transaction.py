@@ -12,6 +12,10 @@ STATUS_PAID = "paid"
 STATUS_CANCELLED = "cancelled"
 STATUS_FAILED = "failed"
 STATUS_EXPIRED = "expired"
+STATUS_DENIED = "denied"        # Rejected by bank / processor
+STATUS_CHARGEBACK = "chargeback"    # Customer dispute — bank reversed the charge
+STATUS_REFUNDING = "refunding"   # Refund in progress (transitional)
+STATUS_REFUNDED = "refunded"     # Refund completed — merchant/SFP returned the money
 
 
 class Transaction(db.Model):
