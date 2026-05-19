@@ -42,170 +42,187 @@ smart_client/
 
 ## Running the Project Locally
 
-### Prerequisites
+This project supports two local execution modes:
 
-Make sure the following tools are installed before you begin:
-
-| Tool   | Purpose                        | Install                                        |
-|--------|--------------------------------|------------------------------------------------|
-| Docker | Runs all services              | https://docs.docker.com/get-docker/            |
-| ngrok  | Exposes backend for webhooks   | https://ngrok.com/download                     |
-| jq     | Parses ngrok JSON in script    | `sudo apt install jq` / `brew install jq`      |
-
-You also need a **free ngrok account** to get an authtoken:
-https://dashboard.ngrok.com/get-started/your-authtoken
+1. Docker + start.sh (recommended)
+2. Native development (without Docker)
 
 ---
 
-### Step 1 — Clone the repository
+## Option 1 - Docker + start.sh (recommended)
+
+### Prerequisites
+
+Install the following tools:
+
+| Tool                  | Purpose                                      | Install                                     |
+|-----------------------|----------------------------------------------|---------------------------------------------|
+| Docker + Compose      | Runs database, backend and frontend services | https://docs.docker.com/get-docker/         |
+| ngrok                 | Exposes backend for webhook callbacks        | https://ngrok.com/download                  |
+| jq                    | Parses ngrok JSON inside start.sh            | sudo apt install jq / brew install jq       |
+
+You also need a free ngrok account to get an authtoken:
+https://dashboard.ngrok.com/get-started/your-authtoken
+
+### Step 1 - Clone the repository
 
 ```bash
 git clone git@github.com:CRodr86/smart_client.git
 cd smart_client
 ```
 
----
-
-### Step 2 — Configure environment variables
+### Step 2 - Configure environment variables
 
 ```bash
 cp .env.example .env
 ```
 
-Open `.env` and fill in the required values:
+Edit .env and set at least these values:
 
 ```dotenv
+# Required secrets
+SECRET_KEY=change-me-to-a-random-string
+JWT_SECRET_KEY=change-me-jwt-secret
+
 # Smartfastpay sandbox credentials (required)
 SFP_CLIENT_ID=your_client_id_here
 SFP_CLIENT_SECRET=your_client_secret_here
 
-# Leave these as-is for local Docker setup
+# Keep these values for Docker mode
 FRONTEND_URL=http://localhost
 VITE_API_URL=http://localhost:5000
 
-# PUBLIC_BASE_URL is set automatically by start.sh — no need to edit manually
+# start.sh overwrites PUBLIC_BASE_URL automatically
 PUBLIC_BASE_URL=http://localhost:5000
 ```
 
-> `PUBLIC_BASE_URL` is updated automatically every time you run `start.sh`.
-
----
-
-### Step 3 — Authenticate ngrok
-
-Run this once per machine (your token is saved permanently):
+### Step 3 - Authenticate ngrok (once per machine)
 
 ```bash
 ngrok config add-authtoken <your-token>
 ```
 
----
-
-### Step 4 — Start everything
+### Step 4 - Start everything
 
 ```bash
+chmod +x start.sh
 ./start.sh
 ```
 
-This single command will:
-
-1. Kill any existing ngrok process
-2. Start a new ngrok tunnel on port 5000
-3. Fetch the public HTTPS URL from ngrok
-4. Update `PUBLIC_BASE_URL` in `.env` automatically
-5. Start all Docker services (database, backend, frontend)
-6. Restart the backend so it uses the new URL
-7. Print all access URLs
-
-**Expected output:**
-
-```
-🚇  Starting ngrok tunnel on port 5000...
-⏳  Waiting for ngrok URL...
-✅  ngrok URL: https://xxxx.ngrok-free.app
-📝  .env updated: PUBLIC_BASE_URL=https://xxxx.ngrok-free.app
-🐳  Starting Docker services...
-🔄  Restarting backend to apply new PUBLIC_BASE_URL...
-
-==================================================
-  Smart Wallet is running!
-==================================================
-  Frontend  →  http://localhost
-  Backend   →  http://localhost:5000
-  ngrok UI  →  http://localhost:4040
-  Webhook   →  https://xxxx.ngrok-free.app/api/webhook/notification
-==================================================
-```
-
-Open **http://localhost** in your browser.
-
----
-
-### First-time on a new machine (force build)
-
-On a machine that has never run the project, use `--build` to build the Docker images:
+First run on a new machine:
 
 ```bash
 ./start.sh --build
 ```
 
-Use `--build` again any time you pull code changes that affect the backend or frontend source.
+What start.sh does:
 
----
+1. Stops any previous ngrok tunnel
+2. Starts ngrok on port 5000
+3. Reads the public HTTPS ngrok URL
+4. Updates PUBLIC_BASE_URL in .env
+5. Starts Docker services with docker compose up -d
+6. Recreates backend to load the new PUBLIC_BASE_URL
+7. Prints all access URLs
 
-### Stopping
-
-- **Stop ngrok only** → Press `Ctrl+C` in the terminal where `start.sh` is running.  
-  Docker services keep running.
-
-- **Stop all Docker services:**
-  ```bash
-  docker compose down
-  ```
-
-- **Stop and delete database data:**
-  ```bash
-  docker compose down -v
-  ```
-
----
-
-### Daily Usage
-
-Every day (or whenever ngrok restarts and gives a new URL):
+### Step 5 - Verify services
 
 ```bash
-./start.sh
+docker compose ps
+curl -s http://localhost:5000/health
 ```
 
-The script automatically updates `.env` with the new ngrok URL and restarts the backend.
+Expected:
+
+- Frontend available at http://localhost
+- Backend available at http://localhost:5000
+- /health returns {"status":"ok"}
+- ngrok UI available at http://localhost:4040
+
+### Stop services
+
+- Press Ctrl+C in the terminal where start.sh is running to stop only ngrok.
+- Docker services keep running after Ctrl+C.
+- Stop all services with:
+
+```bash
+docker compose down
+```
+
+- Stop and remove volumes (including database data):
+
+```bash
+docker compose down -v
+```
 
 ---
 
-## Local Development (without Docker)
+## Option 2 - Native development (without Docker)
 
-### Backend
+Use this mode if you want to run backend and frontend directly on your machine.
+
+### Prerequisites
+
+- Python 3.11+
+- Node.js 20+
+- PostgreSQL running locally
+
+### Step 1 - Prepare local database
+
+Create a local database named smart_wallet (or use a custom name and update DATABASE_URL).
+
+```bash
+createdb smart_wallet
+# or: psql -U postgres -c "CREATE DATABASE smart_wallet;"
+```
+
+### Step 2 - Configure .env for native mode
+
+In .env, set values for local services:
+
+```dotenv
+FLASK_ENV=development
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/smart_wallet
+FRONTEND_URL=http://localhost:5173
+VITE_API_URL=http://localhost:5000
+PUBLIC_BASE_URL=http://localhost:5000
+```
+
+### Step 3 - Run backend
 
 ```bash
 cd backend
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-
 export FLASK_APP=run.py
-export FLASK_ENV=development
-
 flask db upgrade
 python run.py
 ```
 
-### Frontend
+Backend runs at http://localhost:5000.
+
+### Step 4 - Run frontend
+
+Open another terminal:
 
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
+
+Frontend runs at http://localhost:5173.
+
+### Optional - test webhooks in native mode
+
+If you need external webhook callbacks while running without Docker:
+
+```bash
+ngrok http 5000
+```
+
+Then update PUBLIC_BASE_URL in .env to the ngrok HTTPS URL.
 
 ---
 

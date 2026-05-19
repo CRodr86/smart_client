@@ -12,7 +12,6 @@ const STATUS_CLASS = {
   expired:     "status-expired",
   denied:      "status-denied",
   chargeback:  "status-chargeback",
-  contracargo: "status-chargeback",  // backward compat for existing DB records
   refunding:   "status-refunding",
   refunded:    "status-refunded",
 };
