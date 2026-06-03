@@ -137,3 +137,125 @@ a:hover { text-decoration: underline; }
 /* ── Utilities ────────────────────────────────────────────── */
 .center { text-align: center; }
 .muted { color: #aaa; }
+
+/* ── Deposit modal — method grid ───────────────────────────── */
+.deposit-modal { max-width: 520px; }
+.modal-subtitle { color: #555; font-size: 0.9rem; margin-bottom: 0.25rem; }
+.method-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 0.65rem;
+  margin: 0.5rem 0;
+}
+.method-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 0.35rem; padding: 0.75rem 0.5rem; border: 2px solid #e2e8f0;
+  border-radius: 8px; background: #f8fafc; cursor: pointer;
+  font-size: 0.82rem; font-weight: 600; color: #374151;
+  transition: border-color 0.15s, background 0.15s;
+}
+.method-btn:hover { border-color: #4361ee; background: #eff4ff; }
+.method-icon { font-size: 1.4rem; }
+
+/* ── Deposit modal — payment result ─────────────────────────── */
+.payment-result {
+  display: flex; flex-direction: column; align-items: center; gap: 0.75rem;
+  padding: 0.5rem 0;
+}
+.payment-result-title { font-size: 0.9rem; color: #374151; text-align: center; }
+.payment-code {
+  width: 100%; background: #f1f5f9; border: 1px solid #e2e8f0;
+  border-radius: 6px; padding: 0.6rem 0.75rem;
+  font-family: monospace; font-size: 0.75rem; word-break: break-all;
+  max-height: 80px; overflow-y: auto; color: #1e293b;
+}
+.payment-code.small { font-size: 0.68rem; }
+.btn-copy {
+  padding: 0.5rem 1.25rem; background: #4361ee; color: #fff;
+  border: none; border-radius: 6px; cursor: pointer; font-size: 0.88rem;
+}
+.btn-copy:hover { background: #3451d1; }
+.btn-pay {
+  display: inline-block; padding: 0.6rem 1.5rem; background: #22c55e; color: #fff;
+  border-radius: 6px; text-decoration: none; font-size: 0.9rem; font-weight: 600;
+}
+.btn-pay:hover { background: #16a34a; }
+.qr-image { width: 180px; height: 180px; border-radius: 6px; }
+.payment-details-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.payment-details-table td { padding: 0.35rem 0.5rem; border-bottom: 1px solid #f1f5f9; }
+.detail-label { color: #6b7280; font-weight: 500; white-space: nowrap; }
+.detail-value { font-weight: 600; color: #111827; }
+
+/* ── Deposit modal — pending status banner ──────────────────────────────── */
+.payment-pending-banner {
+  width: 100%;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.pending-banner-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.pending-check {
+  width: 1.75rem; height: 1.75rem; flex-shrink: 0;
+  background: #22c55e; color: #fff; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.9rem; font-weight: 700;
+}
+.pending-title {
+  font-size: 0.9rem; font-weight: 700; color: #15803d; margin: 0;
+}
+.pending-subtitle {
+  font-size: 0.78rem; color: #166534; margin: 0;
+}
+.pending-badge {
+  margin-left: auto; flex-shrink: 0;
+  background: #fef9c3; color: #854d0e;
+  border: 1px solid #fde68a;
+  border-radius: 999px; padding: 0.2rem 0.65rem;
+  font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+}
+.pending-auto-note {
+  font-size: 0.75rem; color: #4ade80; margin: 0; padding-left: 2.5rem;
+}
+/* Paid variant */
+.payment-pending-banner.banner-paid {
+  background: #f0fdf4; border-color: #86efac;
+}
+.banner-paid .pending-check { background: #16a34a; }
+.banner-paid .pending-title { color: #15803d; }
+.banner-paid .pending-subtitle { color: #166534; }
+.pending-badge.badge-paid {
+  background: #dcfce7; color: #15803d; border-color: #86efac;
+}
+/* Failed variant */
+.payment-pending-banner.banner-failed {
+  background: #fef2f2; border-color: #fca5a5;
+}
+.banner-failed .pending-check { background: #dc2626; }
+.banner-failed .pending-title { color: #b91c1c; }
+.banner-failed .pending-subtitle { color: #991b1b; }
+.pending-badge.badge-failed {
+  background: #fee2e2; color: #b91c1c; border-color: #fca5a5;
+}
+.page-opened-chip {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
+  border-radius: 999px; padding: 0.25rem 0.85rem; font-size: 0.78rem; font-weight: 600;
+}
+.auto-close-note {
+  font-size: 0.78rem; color: #9ca3af; text-align: center; margin: 0;
+}
+.btn-close-result {
+  width: 100%; padding: 0.7rem; border: none; border-radius: 6px;
+  background: #4361ee; color: #fff; cursor: pointer; font-size: 0.95rem; font-weight: 600;
+}
+.btn-close-result:hover { background: #3451d1; }
+
+

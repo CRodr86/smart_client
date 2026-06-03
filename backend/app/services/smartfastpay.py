@@ -146,6 +146,93 @@ def fetch_all_transactions() -> list:
     return body.get("data", [])
 
 
+def create_payin(
+    *,
+    customer: dict,
+    transaction_id: str,
+    currency: str,
+    amount: float,
+    country: str,
+    payment_method: str,
+    notification_url: str,
+    extra: dict | None = None,
+) -> dict:
+    """
+    Call POST /v2/payin for direct (non-checkout) payment methods.
+
+    Returns the full Smartfastpay response dict.
+    """
+    base_url = current_app.config["SFP_BASE_URL"]
+
+    payload = {
+        "customer": customer,
+        "transaction": {
+            "id": transaction_id,
+            "currency": currency,
+            "amount": amount,
+        },
+        "country": country,
+        "payment_method": payment_method,
+        "notification_url": notification_url,
+    }
+    if extra:
+        payload["extra"] = extra
+
+    response = requests.post(
+        f"{base_url}/v2/payin",
+        json=payload,
+        headers=_headers(),
+        timeout=20,
+    )
+
+    response.raise_for_status()
+    return response.json()
+
+
+def create_credit_card_payin(
+    *,
+    customer_id: str,
+    name: str,
+    email: str,
+    document: str,
+    amount: float,
+    currency: str,
+    transaction_id: str,
+    notification_url: str,
+    redirect_url: str,
+) -> dict:
+    """
+    Call POST /credit_card for credit card payments.
+
+    Returns the full Smartfastpay response dict.
+    """
+    base_url = current_app.config["SFP_BASE_URL"]
+
+    payload = {
+        "customer_id": customer_id,
+        "name": name,
+        "email": email,
+        "document": document,
+        "amount": amount,
+        "currency": currency,
+        "callback": notification_url,
+        "transaction": {
+            "id": transaction_id,
+            "redirect": {"url": redirect_url},
+        },
+    }
+
+    response = requests.post(
+        f"{base_url}/credit_card",
+        json=payload,
+        headers=_headers(),
+        timeout=20,
+    )
+
+    response.raise_for_status()
+    return response.json()
+
+
 def get_transaction_status(external_id: str) -> dict | None:
     """
     Query the current status of a transaction from Smartfastpay.

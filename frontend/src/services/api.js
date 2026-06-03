@@ -42,6 +42,7 @@ export const syncTransactions = () => api.post("/api/wallet/sync");
 // ── Pay-in ────────────────────────────────────────────────────────────────────
 
 export const createCheckout = (data) => api.post("/api/payin/checkout", data);
+export const createPayin = (data) => api.post("/api/payin/", data);
 
 // ── Pay-out ───────────────────────────────────────────────────────────────────
 

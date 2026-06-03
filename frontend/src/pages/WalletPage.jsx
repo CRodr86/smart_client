@@ -168,7 +168,8 @@ export default function WalletPage() {
         <DepositModal
           currency={selectedCurrency}
           onClose={() => setDepositOpen(false)}
-          onSuccess={load}
+          onSuccess={silentLoad}
+          transactions={transactions}
         />
       )}
 
