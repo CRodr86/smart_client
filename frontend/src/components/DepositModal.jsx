@@ -6,24 +6,24 @@ import { createPayin } from "../services/api";
 // ── Payment methods available per country ────────────────────────────────────
 const COUNTRY_METHODS = {
   BRA: [
-    { id: "pix",          icon: "⚡", labelKey: "method_pix" },
-    { id: "bank_transfer",icon: "🏦", labelKey: "method_bank_transfer" },
-    { id: "boleto",       icon: "📄", labelKey: "method_boleto" },
-    { id: "picpay",       icon: "💚", labelKey: "method_picpay" },
-    { id: "credit_card",  icon: "💳", labelKey: "method_credit_card" },
+    { id: "pix",          icon: "", labelKey: "method_pix" },
+    { id: "bank_transfer",icon: "", labelKey: "method_bank_transfer" },
+    { id: "boleto",       icon: "", labelKey: "method_boleto" },
+    { id: "picpay",       icon: "", labelKey: "method_picpay" },
+    { id: "credit_card",  icon: "", labelKey: "method_credit_card" },
   ],
   ARG: [
-    { id: "bank_transfer",icon: "🏦", labelKey: "method_bank_transfer" },
-    { id: "wallet",       icon: "📱", labelKey: "method_wallet_qr" },
+    { id: "bank_transfer",icon: "", labelKey: "method_bank_transfer" },
+    { id: "wallet",       icon: "", labelKey: "method_wallet_qr" },
   ],
   COL: [
-    { id: "pse",          icon: "🏦", labelKey: "method_pse" },
-    { id: "nequi",        icon: "💜", labelKey: "method_nequi" },
-    { id: "nequi_v2",     icon: "💜", labelKey: "method_nequi_hpp" },
-    { id: "bancolombia",  icon: "🏦", labelKey: "method_bancolombia" },
-    { id: "transfiya",    icon: "💱", labelKey: "method_transfiya" },
-    { id: "breb",         icon: "📱", labelKey: "method_breb" },
-    { id: "efecty",       icon: "💰", labelKey: "method_efecty" },
+    { id: "pse",          icon: "", labelKey: "method_pse" },
+    { id: "nequi",        icon: "", labelKey: "method_nequi" },
+    { id: "nequi_v2",     icon: "", labelKey: "method_nequi_hpp" },
+    { id: "bancolombia",  icon: "", labelKey: "method_bancolombia" },
+    { id: "transfiya",    icon: "", labelKey: "method_transfiya" },
+    { id: "breb",         icon: "", labelKey: "method_breb" },
+    { id: "efecty",       icon: "", labelKey: "method_efecty" },
   ],
 };
 
@@ -411,8 +411,7 @@ export default function DepositModal({ currency, onClose, onSuccess, transaction
                   className="method-btn"
                   onClick={() => handleSelectMethod(m)}
                 >
-                  <span className="method-icon">{m.icon}</span>
-                  <span>{t(m.labelKey)}</span>
+                  {t(m.labelKey)}
                 </button>
               ))}
             </div>

@@ -23,6 +23,7 @@ from app.models.transaction import (
 )
 from app.models.wallet import Wallet
 from app.utils.sse import publish as sse_publish
+from app.services.smartfastpay import verify_signature
 
 logger = logging.getLogger(__name__)
 
@@ -46,6 +47,11 @@ def notification():
         "status": "paid" | "cancelled" | "failed" | "expired" | ...
     }
     """
+    raw = request.get_data()
+    sig = request.headers.get("SmartFastPay-Signature", "")
+    if not verify_signature(raw, sig):
+        logger.warning("Webhook: invalid signature.")
+        return jsonify({"error": "Invalid signature"}), 401
     data = request.get_json(silent=True) or {}
 
     logger.info("Webhook received: %s", data)

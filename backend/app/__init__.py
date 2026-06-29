@@ -3,6 +3,7 @@ Application factory.
 """
 
 import os
+import logging
 from flask import Flask
 from app.config import config_by_name
 from app.extensions import db, jwt, migrate, cors
@@ -16,6 +17,13 @@ def create_app(config_name: str | None = None) -> Flask:
 
     app = Flask(__name__)
     app.config.from_object(config_by_name[config_name])
+    
+    # Logging: INFO in development, WARNING in production
+    log_level = logging.INFO if config_name == "development" else logging.WARNING
+    logging.basicConfig(
+        level=log_level,
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    )
 
     # Initialize extensions
     db.init_app(app)

@@ -9,6 +9,7 @@ Supported methods per country:
 
 import uuid
 import re
+import logging
 from flask import Blueprint, request, jsonify, current_app
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from app.extensions import db
@@ -18,6 +19,8 @@ from app.models.transaction import Transaction, DIRECTION_PAYOUT, STATUS_PENDING
 from app.services.smartfastpay import create_payout
 
 payout_bp = Blueprint("payout", __name__, url_prefix="/api/payout")
+
+logger = logging.getLogger(__name__)
 
 CURRENCY_COUNTRY = {"BRL": "BRA", "ARS": "ARG", "COP": "COL"}
 
@@ -169,7 +172,7 @@ def request_payout():
         )
     except Exception as exc:
         db.session.rollback()
-        current_app.logger.error("Smartfastpay payout error: %s", exc)
+        logger.error("Smartfastpay payout error: %s", exc)
         return jsonify({"error": "Payment provider error", "detail": str(exc)}), 502
 
     sfp_data = sfp_response.get("data", {})

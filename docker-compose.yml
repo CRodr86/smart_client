@@ -30,6 +30,7 @@ services:
       SFP_CLIENT_ID: ${SFP_CLIENT_ID}
       SFP_CLIENT_SECRET: ${SFP_CLIENT_SECRET}
       SFP_BASE_URL: ${SFP_BASE_URL:-https://sandbox.smartfastpay.com}
+      SFP_WEBHOOK_SECRET: ${SFP_WEBHOOK_SECRET}
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost}
     ports:

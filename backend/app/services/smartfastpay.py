@@ -8,6 +8,7 @@ to the Smartfastpay sandbox/live endpoints.
 import base64
 import logging
 import requests
+import hmac, hashlib
 from datetime import datetime, timedelta, timezone
 from flask import current_app
 
@@ -253,3 +254,25 @@ def get_transaction_status(external_id: str) -> dict | None:
 
     response.raise_for_status()
     return response.json()
+
+
+def verify_signature(raw_body: bytes, signature_header: str) -> bool:
+    """
+    Verify the signature of a Smartfastpay webhook request.
+
+    Returns True if the signature is valid, False otherwise.
+    """
+    secret = current_app.config["SFP_WEBHOOK_SECRET"]
+    timestamp, receved_sig = None, None
+    for part in signature_header.split(","):
+        key, _, value = part.partition("=")
+        if key == "t":
+            timestamp = value
+        elif key == "v1":
+            receved_sig = value
+    if not timestamp or not receved_sig:
+        logger.warning("Missing timestamp or signature in header")
+        return False
+    signed = f"{timestamp}.{raw_body.decode()}"
+    expected_sig = hmac.new(secret.encode(), signed.encode(), hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected_sig, receved_sig)

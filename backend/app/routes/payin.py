@@ -4,6 +4,7 @@ Pay-in routes: create a checkout session via Smartfastpay.
 
 import uuid
 import re
+import logging
 from flask import Blueprint, request, jsonify, current_app
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from app.extensions import db
@@ -16,6 +17,8 @@ from app.services.smartfastpay import (
 )
 
 payin_bp = Blueprint("payin", __name__, url_prefix="/api/payin")
+
+logger = logging.getLogger(__name__)
 
 # Map country codes to currencies
 COUNTRY_CURRENCY = {"BRA": "BRL", "ARG": "ARS", "COL": "COP"}
@@ -119,7 +122,7 @@ def checkout():
         detail = str(exc)
         if hasattr(exc, "response") and exc.response is not None:
             detail = exc.response.text
-        current_app.logger.error("Smartfastpay checkout error: %s | body: %s", exc, detail)
+        logger.error("Smartfastpay checkout error: %s | body: %s", exc, detail)
         return jsonify({"error": "Payment provider error", "detail": detail}), 502
 
     sfp_data = sfp_response.get("data", {})
@@ -265,7 +268,7 @@ def direct_payin():
         detail = str(exc)
         if hasattr(exc, "response") and exc.response is not None:
             detail = exc.response.text
-        current_app.logger.error("Smartfastpay direct payin error: %s | body: %s", exc, detail)
+        logger.error("Smartfastpay direct payin error: %s | body: %s", exc, detail)
         return jsonify({"error": "Payment provider error", "detail": detail}), 502
 
     sfp_data = sfp_response.get("data", {})
